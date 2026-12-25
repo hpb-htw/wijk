@@ -1,6 +1,7 @@
 import sys
 import unicodedata
 from pathlib import Path
+import subprocess
 
 SUSPICIOUS = {
     0x200B,  # Zero-width space
@@ -35,3 +36,8 @@ for filename in sys.argv[1:]:
     if cleaned != original:
         path.write_text(cleaned, encoding="utf-8")
         print(f"Cleaned: {filename}")
+
+    subprocess.run(
+        ["git", "add", "--", filename],
+        check=True
+    )
