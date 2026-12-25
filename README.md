@@ -2,6 +2,11 @@
 
 <https://github.com/moble/quaternion/tree/main>
 
+## Status
+
+Experimental
+
+
 ## API changes
 
 * Functions taking a quaternion first are now methods (q1.multiply(q2)).
