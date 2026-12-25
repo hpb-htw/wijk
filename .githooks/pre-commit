@@ -1,66 +1,14 @@
+#!/usr/bin/env bash
 
 #!/usr/bin/env bash
 
-python3 - <<'PY'
-import subprocess
-import sys
-import unicodedata
+set -e
 
-# Characters that are suspicious in source code.
-SUSPICIOUS = {
-    0x200B,  # Zero-width space
-    0x200C,  # Zero-width non-joiner
-    0x200D,  # Zero-width joiner
-    0x200E,  # Left-to-right mark
-    0x200F,  # Right-to-left mark
-    0x202A,  # Left-to-right embedding
-    0x202B,  # Right-to-left embedding
-    0x202C,  # Pop directional formatting
-    0x202D,  # Left-to-right override
-    0x202E,  # Right-to-left override
-    0x2060,  # Word joiner
-    0xFEFF,  # BOM / zero-width no-break space
-    0x00AD,  # Soft hyphen
-    0x00A0,  # Non-breaking space
-}
+# clean up
+python3 scripts/clean_unicode.py $(git diff --cached --name-only --diff-filter=ACMR)
 
-files = subprocess.check_output(
-    ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"]
-).decode().split("\0")
+# Run Unicode validation (double-check)
+python3 scripts/check_unicode.py
 
-errors = []
-
-for filename in filter(None, files):
-    try:
-        content = subprocess.check_output(
-            ["git", "show", f":{filename}"]
-        )
-        text = content.decode("utf-8")
-    except (subprocess.CalledProcessError, UnicodeDecodeError):
-        continue
-
-    for line_num, line in enumerate(text.splitlines(), 1):
-        for col_num, char in enumerate(line, 1):
-            if ord(char) in SUSPICIOUS:
-                name = unicodedata.name(char, "UNKNOWN")
-                errors.append(
-                    f"{filename}:{line_num}:{col_num}: "
-                    f"U+{ord(char):04X} {name}"
-                )
-
-if errors:
-    print("\nERROR: Suspicious invisible Unicode characters found:\n")
-    for error in errors:
-        print(f"  {error}")
-
-    print("\nCommit aborted. Please inspect the affected files.")
-    sys.exit(1)
-
-print("Unicode check passed.")
-PY
-
-
-python3 scripts/clean_unicode.py \
-  $(git diff --cached --name-only --diff-filter=ACMR)
 
 git add -u
