@@ -45,18 +45,10 @@ cargo publish --dry-run   # build the package without uploading
 cargo publish
 ```
 
-To NPM
+To NPM other name (`wijk` causes Naming-conflict)
 
 ```sh
-wasm-pack build --scope htwsaar --release --target web 
-wasm-pack login
-wasm-pack publish --access=public
-```
-
-To NPM other name
-
-```sh
-wasm-pack build --out-dir pkg
-npm pkg set name=wijk-wasm" --prefix pkg
+wasm-pack build --out-dir pkg --release --target web
+npm pkg set name="wijk-wasm" --prefix pkg
 npm publish
 ```
