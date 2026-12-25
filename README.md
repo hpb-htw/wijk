@@ -1,0 +1,30 @@
+## Origin
+
+<https://github.com/moble/quaternion/tree/main>
+
+## API changes
+
+* Functions taking a quaternion first are now methods (q1.multiply(q2)).
+* Scalar-first functions keep the C argument order (Quaternion::scalar_add(s, q)).
+* `rotate_vector` returns a [f64; 3] instead of writing to an output parameter.
+* `slerp` and `squad_evaluate` remain free functions.
+
+
+## One deliberate fix: 
+
+in the C code, `quaternion_rotate_vector_and_normalize` computes 
+
+m = x² + y² + z² 
+
+and leaves out w². 
+That contradicts its own comment and gives wrong rotations, 
+so the Rust version uses the full norm.
+
+## Build
+
+```sh
+cargo install wasm-pack
+wasm-pack build --release --target web
+```
+
+
