@@ -33,3 +33,30 @@ wasm-pack build --release --target web
 ```
 
 
+## Publish
+
+
+To Crates.io
+
+```sh
+cargo test
+cargo package --list      # see which files get uploaded
+cargo publish --dry-run   # build the package without uploading
+cargo publish
+```
+
+To NPM
+
+```sh
+wasm-pack build --scope htwsaar --release --target web 
+wasm-pack login
+wasm-pack publish --access=public
+```
+
+To NPM other name
+
+```sh
+wasm-pack build --out-dir pkg
+npm pkg set name=wijk-wasm" --prefix pkg
+npm publish
+```
