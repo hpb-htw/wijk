@@ -10,6 +10,7 @@ keywords = ["quaternion", "rotation", "wasm", "math"]
 categories = ["mathematics", "wasm"]
 
 [dependencies]
+wasm-bindgen = "0.2"
 
 
 [lib]
