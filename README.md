@@ -15,16 +15,6 @@ Experimental
 * `slerp` and `squad_evaluate` remain free functions.
 
 
-## One deliberate fix: 
-
-in the C code, `quaternion_rotate_vector_and_normalize` computes 
-
-m = x² + y² + z² 
-
-and leaves out w². 
-That contradicts its own comment and gives wrong rotations, 
-so the Rust version uses the full norm.
-
 ## Build
 
 ```sh
