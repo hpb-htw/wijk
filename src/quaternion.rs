@@ -1,7 +1,6 @@
 // Rust port of moble/quaternion (quaternion.h and quaternion.c)
-// Copyright (c) 2024, Michael Boyle
-// See LICENSE file for details: <https://github.com/moble/quaternion/blob/main/LICENSE>
-
+// Origin: <https://github.com/moble/quaternion/>
+// Copyright (c) 2026, HPB
 
 
 use std::f64::consts::{PI, SQRT_2};
@@ -23,7 +22,6 @@ impl Quaternion {
         Self { w, x, y, z }
     }
 
-    // Constructor-ish
     pub fn create_from_spherical_coords(var_theta: f64, var_phi: f64) -> Self {
         let (st, ct) = (var_theta / 2.0).sin_cos();
         let (sp, cp) = (var_phi / 2.0).sin_cos();
@@ -259,8 +257,7 @@ impl Quaternion {
         self._v_plus_2rxvprime_over_m(v, &w, 2.0)
     }
 
-    /// Rotates `v`, normalizing by the squared norm of the quaternion.
-    /// Unlike the C original, `m` includes `w * w`.
+    /// Rotates `v`, normalizing by the squared norm of the quaternion.    
     pub fn rotate_vector_and_normalize(self, v: &[f64; 3]) -> [f64; 3] {
         let w = self._sv_plus_rxv(v);
         self._v_plus_2rxvprime_over_m(v, &w, 2.0 / self.norm())
