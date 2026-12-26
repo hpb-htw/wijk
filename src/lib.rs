@@ -5,6 +5,7 @@
 mod quaternion;
 pub use quaternion::Quaternion;
 pub use quaternion::slerp;
+pub use quaternion::squad_evaluate;
 
 
 // Only compile the JS bindings for WebAssembly targets

@@ -434,10 +434,101 @@ impl Quaternion {
     }
 }
 
+/// Spherical linear interpolation (*slerp*) from `q1` to `q2`.
+///
+/// Moves at constant angular velocity along the shorter arc:
+///
+/// ```text
+/// slerp(tau) = (q2 · q1⁻¹)^tau · q1
+/// ```
+///
+/// Because `q2` and `-q2` describe the same rotation, `-q2` is used
+/// if it is closer to `q1`.
+///
+/// # Arguments
+///
+/// * `q1` - Rotation at `tau = 0`.
+/// * `q2` - Rotation at `tau = 1`.
+/// * `tau` - Interpolation parameter. Values outside `[0, 1]`
+///   are not clamped and extrapolate along the same arc.
+///
+/// Both quaternions should have unit norm; this is not checked.
+///
+/// # Returns
+///
+/// The interpolated rotation. At `tau = 1` it may be `-q2`.
+///
+/// # Examples
+///
+/// ```
+/// use wijk::{slerp, Quaternion};
+/// use std::f64::consts::{FRAC_PI_4, FRAC_PI_8};
+///
+/// let start = Quaternion::new(1.0, 0.0, 0.0, 0.0);
+/// // 90° about z
+/// let end = Quaternion::new(FRAC_PI_4.cos(), 0.0, 0.0, FRAC_PI_4.sin());
+///
+/// // Halfway is 45° about z.
+/// let mid = slerp(start, end, 0.5);
+/// let expected = Quaternion::new(FRAC_PI_8.cos(), 0.0, 0.0, FRAC_PI_8.sin());
+/// assert!(mid.rotor_chordal_distance(expected) < 1e-12);
+/// ```
 pub fn slerp(q1: Quaternion, q2: Quaternion, tau: f64) -> Quaternion {
     q1.nearest(q2).divide(q1).power_scalar(tau).multiply(q1)
 }
 
+/// Spherical quadrangle interpolation (*squad*) between `q_i` and `q_ip1`.
+///
+/// Evaluates one segment of a smooth rotation spline:
+///
+/// ```text
+/// squad(tau) = slerp(slerp(q_i, q_ip1, tau),
+///                  slerp(a_i, b_ip1, tau),
+///                  2tau(1 − tau))
+/// ```
+///
+/// # Arguments
+///
+/// * `tau_i` - Position within the segment, usually in `[0, 1]`.
+///   Values outside this range are not clamped.
+/// * `q_i` - Key rotation at the start of the segment.
+/// * `a_i` - Control point belonging to the start.
+/// * `b_ip1` - Control point belonging to the end.
+/// * `q_ip1` - Key rotation at the end of the segment.
+///
+/// All quaternions should have unit norm; this is not checked.
+///
+/// # Returns
+///
+/// The interpolated rotation. It equals `q_i` at `tau_i = 0` and
+/// represents the same rotation as `q_ip1` at `tau_i = 1`
+/// (possibly as `-q_ip1`).
+///
+/// # Control points
+///
+/// For a smooth transition between evenly spaced segments, the usual
+/// choice (Shoemake) is `a_i = s_i` and `b_ip1 = s_(i+1)` with
+///
+/// ```text
+/// s_i = q_i · exp(−(log(q_i⁻¹ q_(i+1)) + log(q_i⁻¹ q_(i−1))) / 4)
+/// ```
+///
+/// where neighbouring keys lie in the same hemisphere (dot product ≥ 0).
+///
+/// # Examples
+///
+/// ```
+/// use wijk::{squad_evaluate, Quaternion};
+///
+/// let q0 = Quaternion::new(1.0, 0.0, 0.0, 0.0);
+/// let q1 = Quaternion::new(0.0, 0.0, 0.0, 1.0); // 180° about z
+///
+/// // Control points equal to the keys give a plain slerp at the midpoint.
+/// let mid = squad_evaluate(0.5, q0, q0, q1, q1);
+/// let h = std::f64::consts::FRAC_1_SQRT_2;
+/// assert!(mid.rotor_chordal_distance(Quaternion::new(h, 0.0, 0.0, h)) < 1e-12);
+/// ```
+/// 
 pub fn squad_evaluate(
     tau_i: f64,
     q_i: Quaternion,
