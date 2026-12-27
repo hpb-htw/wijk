@@ -39,7 +39,7 @@ To NPM other name (`wijk` causes Naming-conflict)
 
 ```sh
 cargo doc --no-deps --target wasm32-unknown-unknown
-wasm-pack build --out-dir pkg --release --target web
+wasm-pack build --out-dir pkg --release --target bundler
 npm pkg set name="wijk-wasm" --prefix pkg
 npm publish
 ```
