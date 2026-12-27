@@ -2,6 +2,9 @@
 // Origin: <https://github.com/moble/quaternion/>
 // Copyright (c) 2026, HPB
 
+#[cfg(feature = "wasm")]
+use wasm_bindgen::prelude::*;
+
 
 use std::f64::consts::{PI, SQRT_2};
 
@@ -10,6 +13,7 @@ const EPS: f64 = 1e-14;
 /// A quaternion `w + xi + yj + zk`.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
 pub struct Quaternion {
     pub w: f64,
     pub x: f64,
@@ -17,10 +21,8 @@ pub struct Quaternion {
     pub z: f64,
 }
 
+#[cfg_attr(feature = "wasm", wasm_bindgen)]
 impl Quaternion {
-    pub const fn new(w: f64, x: f64, y: f64, z: f64) -> Self {
-        Self { w, x, y, z }
-    }
 
     pub fn create_from_spherical_coords(var_theta: f64, var_phi: f64) -> Self {
         let (st, ct) = (var_theta / 2.0).sin_cos();
@@ -250,18 +252,7 @@ impl Quaternion {
             v[2] + two_over_m * (self.x * w[1] - self.y * w[0]),
         ]
     }
-
-    /// Rotates `v`. Assumes a unit quaternion (no normalization).
-    pub fn rotate_vector(self, v: &[f64; 3]) -> [f64; 3] {
-        let w = self._sv_plus_rxv(v);
-        self._v_plus_2rxvprime_over_m(v, &w, 2.0)
-    }
-
-    /// Rotates `v`, normalizing by the squared norm of the quaternion.    
-    pub fn rotate_vector_and_normalize(self, v: &[f64; 3]) -> [f64; 3] {
-        let w = self._sv_plus_rxv(v);
-        self._v_plus_2rxvprime_over_m(v, &w, 2.0 / self.norm())
-    }
+    
 
     // Quaternion-quaternion/quaternion-scalar binary quaternion returners
     pub fn add(self, q2: Self) -> Self {
@@ -428,8 +419,28 @@ impl Quaternion {
 
     pub fn rotation_chordal_distance(self, q2: Self) -> f64 {
         self.rotor_chordal_distance(self.nearest(q2))
-    }
+    }    
 }
+
+// Rust only
+impl Quaternion {
+    
+    pub const fn new(w: f64, x: f64, y: f64, z: f64) -> Self {
+        Self { w, x, y, z }
+    }
+    /// Rotates `v`. Assumes a unit quaternion (no normalization).
+    pub fn rotate_vector(self, v: &[f64; 3]) -> [f64; 3] {
+        let w = self._sv_plus_rxv(v);
+        self._v_plus_2rxvprime_over_m(v, &w, 2.0)
+    }
+
+    /// Rotates `v`, normalizing by the squared norm of the quaternion.    
+    pub fn rotate_vector_and_normalize(self, v: &[f64; 3]) -> [f64; 3] {
+        let w = self._sv_plus_rxv(v);
+        self._v_plus_2rxvprime_over_m(v, &w, 2.0 / self.norm())
+    }   
+}
+
 
 /// Spherical linear interpolation (*slerp*) from `q1` to `q2`.
 ///
@@ -473,6 +484,7 @@ impl Quaternion {
 pub fn slerp(q1: Quaternion, q2: Quaternion, tau: f64) -> Quaternion {
     q1.nearest(q2).divide(q1).power_scalar(tau).multiply(q1)
 }
+
 
 /// Spherical quadrangle interpolation (*squad*) between `q_i` and `q_ip1`.
 ///

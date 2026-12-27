@@ -17,29 +17,28 @@ Experimental
 
 ## Build
 
+Initialize tool-chain after a fresh checkout:
+
 ```sh
-cargo install wasm-pack
-wasm-pack build --release --target web
+rustup target add wasm32-unknown-unknown
+cargo install just
+cargo install --locked wasm-pack
 ```
 
+Alternativ run 
+
+```sh
+just setup
+```
 
 ## Publish
 
-
-To Crates.io
-
-```sh
-cargo test
-cargo package --list      # see which files get uploaded
-cargo publish --dry-run   # build the package without uploading
-cargo publish
-```
-
-To NPM other name (`wijk` causes Naming-conflict)
+Use `justfile` to publish:
 
 ```sh
-cargo doc --no-deps --target wasm32-unknown-unknown
-wasm-pack build --out-dir pkg --release --target bundler
-npm pkg set name="wijk-wasm" --prefix pkg
-wasm-pack publish --access=public
+just publish-crate
+just publish-npm
 ```
+
+
+

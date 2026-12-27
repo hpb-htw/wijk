@@ -9,8 +9,13 @@ readme = "README.md"
 keywords = ["quaternion", "rotation", "wasm", "math"]
 categories = ["mathematics", "wasm"]
 
+
+[features]
+wasm = ["dep:wasm-bindgen"]
+
+
 [dependencies]
-wasm-bindgen = "0.2"
+wasm-bindgen = {version="0.2", optional = true}
 
 
 [lib]
