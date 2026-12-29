@@ -1,31 +1,4 @@
-// helpers shared by the JSXGraph demos
-
-export const ORIGIN = [0, 0, 0];
-
-export function createView(id) {
-    const board = JXG.JSXGraph.initBoard(id, {
-        boundingbox: [-8, 8, 8, -8],
-        keepaspectratio: true,
-        renderer: "canvas",
-        axis: false,
-        showCopyright: false,
-    });
-    const view = board.create("view3d",
-        [[-5, -4], [10, 10], [[-3, 3], [-3, 3], [-3, 3]]],
-        { projection: "parallel" });
-    return { board, view };
-}
-
-// a labeled point with an arrow from the origin to it
-export function vector(view, name, coords, color, attributes = {}) {
-    const tip = view.create("point3d", [coords],
-        { name, color, size: 2, withLabel: true });
-    view.create("line3d", [ORIGIN, tip],
-        { strokeColor: color, strokeWidth: 3, lastArrow: true, ...attributes });
-    return tip;
-}
-
-export const coordsOf = (point) => [point.X(), point.Y(), point.Z()];
+import { createView, vector, coordsOf } from "./common.js";
 
 // ----- settings -----
 const AXIS = [0, 0, 1]; // the line in which the mirrors meet
@@ -84,7 +57,8 @@ async function main() {
 
     // the quaternion result: a ring that must always surround v''
     view.create("point3d", [() => rotate(V)],
-        { name: "qvq*", size: 8, fillOpacity: 0, strokeColor: "red", withLabel: false });
+        { name: "qvq*", size: 8, fillOpacity: 0, gradient: null,
+          strokeColor: "red", strokeWidth: 2, withLabel: false });
 
     board.create("text", [-7, 7, () =>
         `rotation angle 2φ = ${(2 * slider.Value()).toFixed(0)}° (red ring: q v q*)`]);
