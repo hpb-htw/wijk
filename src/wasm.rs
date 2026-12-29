@@ -1,7 +1,9 @@
 #[cfg(feature = "wasm")]
 use wasm_bindgen::prelude::*;
 
-pub use crate::quaternion::Quaternion;
+use crate::quaternion::Quaternion;
+use crate::quaternion::slerp;
+
 
 #[cfg(feature = "wasm")]
 #[wasm_bindgen]
@@ -26,3 +28,9 @@ impl Quaternion {
     }
 }
 
+
+#[cfg(feature = "wasm")]
+#[wasm_bindgen(js_name = slerp)]
+pub fn js_slerp(q1: &Quaternion, q2: &Quaternion, tau: f64) -> Quaternion {
+    slerp(*q1, *q2, tau)
+}
