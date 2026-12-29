@@ -1,0 +1,3 @@
+[submodule "demo/wijk-doc"]
+	path = demo/wijk-doc
+	url = git@github.com:hpb-htw/wijk-doc.git

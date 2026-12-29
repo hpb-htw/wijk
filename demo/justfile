@@ -1,0 +1,20 @@
+docs := "./wijk-doc"
+
+dummy:
+    ls -a {{docs}}
+
+# build the static files into dist/
+build:
+    npx webpack --mode production
+
+# local development server
+serve:
+    npx webpack serve --open
+
+# build, copy to the docs repository and push
+deploy: build
+    rsync -a --delete dist/ {{docs}}/site/    
+    git log -1 --format='%H %cs' > {{docs}}/site/version.txt
+    git -C {{docs}} add -A
+    git -C {{docs}} commit -m "Update demos from wijk $(git log -1 --format='%h %cs')"
+    git -C {{docs}} push

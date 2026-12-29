@@ -1,3 +1,5 @@
+mod demo
+
 # list all recipes (runs when you call `just` without arguments)
 default:
     @just --list
@@ -27,3 +29,6 @@ build-npm:
     cargo doc --no-deps --target wasm32-unknown-unknown
     wasm-pack build --out-dir pkg --release --target bundler -- --features wasm
     npm pkg set name="wijk-wasm" --prefix pkg
+
+
+
