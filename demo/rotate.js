@@ -1,42 +1,38 @@
-import * as wijk from "wijk-wasm";
+import JXG from "jsxgraph";
+import "./node_modules/jsxgraph/distrib/jsxgraph.css";
 
-console.log(wijk)
+const AXIS = [1, 1, 1].map((c) => c / Math.sqrt(3)); // unit rotation axis u
+const START = [2, 0, 0];                             // vector v to rotate
 
-const fmt = (v) => Array.from(v, (c) => c.toFixed(3)).join(", ");
+const dot = (a, b) => a.reduce((sum, c, i) => sum + c * b[i], 0);
+// decomposition v = v_p + v_o
+const V_P = AXIS.map((c) => dot(START, AXIS) * c);  // parallel to u
+const V_O = START.map((c, i) => c - V_P[i]);        // orthogonal to u
 
-const demo_rotate_vector = () => {
-    const q = new wijk.Quaternion(0.5, 0.5, 0.5, 0.5);
-    const v = [1, 0, 0]
-    const [x, y, z] = q.rotate_vector(v)
-    console.log(x, y, z)
-    q.free();
-}
+// colors, named after what they show
+const AXIS_COLOR = "gray";
+const VECTOR_COLOR = "blue";
+const PARALLEL_COLOR = "purple";
+const ORTHOGONAL_COLOR = "green";
+const ROTATED_COLOR = "red";
+const PATH_COLOR = "gold";
 
-demo_rotate_vector();
-
-const demo_rotate_vector_and_normalize = () => {
-    const half = Math.PI / 4; // θ = 90°
-    const q = new wijk.Quaternion(Math.cos(half), 0, 0, Math.sin(half));
-
-    console.log(fmt(q.rotate_vector_and_normalize([1, 0, 0]))); // ≈ 0, 1, 0
-    console.log(fmt(q.rotate_vector_and_normalize([0, 1, 0]))); // ≈ -1, 0, 0
-    console.log(fmt(q.rotate_vector_and_normalize([0, 0, 1]))); // ≈ 0, 0, 1 (on the axis)
-
-    // A non-unit quaternion gives the same rotation
-    const q2 = new wijk.Quaternion(2 * Math.cos(half), 0, 0, 2 * Math.sin(half));
-    console.log(fmt(q2.rotate_vector_and_normalize([3, 0, 0]))); // ≈ 0, 3, 0
-}
-
-demo_rotate_vector_and_normalize();
-
-//////////
-const AXIS = [1, 1, 1].map((c) => c / Math.sqrt(3)); // unit rotation axis
-const START = [2, 0, 0];                             // vector to rotate
 
 async function main() {
     // the wasm module has to be loaded asynchronously
     const { Quaternion } = await import("wijk-wasm");
 
+    // q = (cos(θ/2), axis * sin(θ/2))
+    function rotate(v, axis, deg ) {
+        const half = (deg * Math.PI) / 360;
+        const s = Math.sin(half);
+        const q = new Quaternion(Math.cos(half), ...axis.map((c) => c * s));
+        try {
+            return Array.from(q.rotate_vector_and_normalize(v));
+        } finally {
+            q.free();
+        }
+    }
 
     const board = JXG.JSXGraph.initBoard("board", {
         boundingbox: [-8, 8, 8, -8],
@@ -48,8 +44,8 @@ async function main() {
     const view = board.create("view3d", [
         [-6, -3],
         [10, 10],
-        [[-3, 3], [-3, 3], [-3, 3]]        
-    ], { 
+        [[-3, 3], [-3, 3], [-3, 3]],
+    ], {
         projection: "parallel",
         xPlaneRear: { mesh3d: { visible: false } },
         yPlaneRear: { mesh3d: { visible: false } },
@@ -59,38 +55,39 @@ async function main() {
         name: "angle (deg)",
     });
 
-    // q = (cos(θ/2), axis * sin(θ/2))    
-    function rotate(v, deg = angle.Value()) {
-        const half = (deg * Math.PI) / 360;
-        const s = Math.sin(half);
-        const q = new Quaternion(Math.cos(half), AXIS[0] * s, AXIS[1] * s, AXIS[2] * s);
-        try {
-            return Array.from(q.rotate_vector_and_normalize(v));
-        } finally {
-            q.free();
-        }
-    }
+    
     // path of the tip from 0° to the current angle; t runs from 0 to 1
-    const tip = (t) => rotate(START, t * angle.Value());
+    const tip = (t) => rotate(START, AXIS, t * angle.Value());
 
     view.create("curve3d", [
         (t) => tip(t)[0],
         (t) => tip(t)[1],
         (t) => tip(t)[2],
         [0, 1],
-    ], { strokeColor: "gold", strokeWidth: 3 });
+    ], { strokeColor: PATH_COLOR, strokeWidth: 3 });
 
-    function arrow(end, color) {
+    function arrow(end, color, attributes = {}) {
         view.create("line3d", [[0, 0, 0], end], {
             strokeColor: color,
             strokeWidth: 3,
             lastArrow: true,
+            ...attributes,
         });
     }
 
-    arrow(AXIS.map((c) => 3 * c), "gray");  // rotation axis
-    arrow(START, "blue");                   // original vector
-    arrow(() => rotate(START), "red");      // rotated vector
+    const rotated = () => rotate(START,AXIS, angle.Value() );
+    const rotatedO = () => rotate(V_O, AXIS, angle.Value() );
+
+    arrow(AXIS.map((c) => 3 * c), AXIS_COLOR, { strokeWidth: 1 });
+    arrow(START, VECTOR_COLOR);
+    arrow(V_P, PARALLEL_COLOR);
+    arrow(V_O, ORTHOGONAL_COLOR, { dash: 2 });
+    arrow(rotatedO, ORTHOGONAL_COLOR);
+    arrow(rotated, ROTATED_COLOR);
+
+    // shows v_p + v_o: shift v_o to the tip of v_p
+    view.create("line3d", [V_P, START], { strokeColor: ORTHOGONAL_COLOR, dash: 2 });
+    view.create("line3d", [V_P, rotated], { strokeColor: ORTHOGONAL_COLOR, dash: 2 });
 
     board.update();
 }

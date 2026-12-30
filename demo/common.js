@@ -1,3 +1,6 @@
+import JXG from "jsxgraph";
+import "./node_modules/jsxgraph/distrib/jsxgraph.css";
+
 // helpers shared by the JSXGraph demos
 
 export const ORIGIN = [0, 0, 0];

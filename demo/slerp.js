@@ -1,3 +1,6 @@
+import JXG from "jsxgraph";
+import "./node_modules/jsxgraph/distrib/jsxgraph.css";
+
 const START = [2, 0, 0];
 
 // quaternion [w, x, y, z] from a unit axis and an angle in degrees

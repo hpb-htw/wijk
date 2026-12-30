@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import JXG from "jsxgraph";
+import "./node_modules/jsxgraph/distrib/jsxgraph.css";
+
 
 // quaternion [w, x, y, z] from a unit axis and an angle in degrees
 function axisAngle([x, y, z], deg) {
