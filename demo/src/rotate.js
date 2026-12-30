@@ -2,7 +2,9 @@ import JXG from "jsxgraph";
 import "../node_modules/jsxgraph/distrib/jsxgraph.css";
 
 const AXIS = [1, 1, 1].map((c) => c / Math.sqrt(3)); // unit rotation axis u
-const START = [2, 0, 0];                             // vector v to rotate
+const START = [5, 0, 0];                             // vector v to rotate
+const L = Math.hypot(...START);        // length of v
+const RANGE = [-0.4 * L, 1.2 * L];     // [-2, 6]
 
 const dot = (a, b) => a.reduce((sum, c, i) => sum + c * b[i], 0);
 // decomposition v = v_p + v_o
@@ -42,14 +44,12 @@ async function main() {
         renderer: "canvas",
     });
     const view = board.create("view3d", [
-        [-6, -3],
-        [10, 10],
-        [[-3, 3], [-3, 3], [-3, 3]],
+        [-5, -4.5], [10, 10], [RANGE, RANGE, RANGE],
     ], {
         projection: "parallel",
-        xPlaneRear: { mesh3d: { visible: false } },
-        yPlaneRear: { mesh3d: { visible: false } },
-        zPlaneRear: { mesh3d: { visible: false } },
+        xPlaneRear: { visible: false, mesh3d: { visible: false } },
+        yPlaneRear: { visible: false, mesh3d: { visible: false } },
+        zPlaneRear: { visible: false, mesh3d: { visible: false } },
     });
     const angle = board.create("slider", [[-5, -6], [3, -6], [0, 90, 360]], {
         name: "angle (deg)",
@@ -65,6 +65,7 @@ async function main() {
         (t) => tip(t)[2],
         [0, 1],
     ], { strokeColor: PATH_COLOR, strokeWidth: 3 });
+    view.setView((240 * Math.PI) / 180, (18 * Math.PI) / 180); // azimuth, elevation
 
     function arrow(end, color, attributes = {}) {
         view.create("line3d", [[0, 0, 0], end], {
@@ -78,7 +79,15 @@ async function main() {
     const rotated = () => rotate(START,AXIS, angle.Value() );
     const rotatedO = () => rotate(V_O, AXIS, angle.Value() );
 
-    arrow(AXIS.map((c) => 3 * c), AXIS_COLOR, { strokeWidth: 1 });
+    // arrow(AXIS.map((c) => 3 * c), AXIS_COLOR, { strokeWidth: 1 });
+    // rotation axis: the line t·u, in both directions
+    view.create("line3d",
+        [AXIS.map((c) => -0.4 * L * c), AXIS.map((c) => 1.8 * L * c)],
+        { strokeColor: AXIS_COLOR, strokeWidth: 1, dash: 2 });
+    // the unit vector u, with its true length 1
+    arrow(AXIS, AXIS_COLOR, { strokeWidth: 4, lastArrow: { type: 2, size: 4 } });
+    view.create("point3d", [AXIS], { name: "u", size: 0, withLabel: true });
+
     arrow(START, VECTOR_COLOR);
     arrow(V_P, PARALLEL_COLOR);
     arrow(V_O, ORTHOGONAL_COLOR, { dash: 2 });
