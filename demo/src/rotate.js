@@ -1,5 +1,5 @@
 import JXG from "jsxgraph";
-import "./node_modules/jsxgraph/distrib/jsxgraph.css";
+import "../node_modules/jsxgraph/distrib/jsxgraph.css";
 
 const AXIS = [1, 1, 1].map((c) => c / Math.sqrt(3)); // unit rotation axis u
 const START = [2, 0, 0];                             // vector v to rotate

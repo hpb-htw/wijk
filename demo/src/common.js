@@ -1,5 +1,5 @@
 import JXG from "jsxgraph";
-import "./node_modules/jsxgraph/distrib/jsxgraph.css";
+import "../node_modules/jsxgraph/distrib/jsxgraph.css";
 
 // helpers shared by the JSXGraph demos
 
